@@ -13,7 +13,8 @@ import {
   syncProfileFromAuth,
 } from "@/services/profileService";
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { apiFetch } from "../utils/api";
+import { Platform } from "react-native";
+import { API_BASE_URL, apiFetch } from "../utils/api";
 import {
   clearuserdata,
   getuserdata,
@@ -35,6 +36,13 @@ type AuthContextType = {
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
 };
+
+function isDeployedWebWithoutApiUrl(): boolean {
+  if (Platform.OS !== "web" || typeof window === "undefined") return false;
+  const host = window.location.hostname;
+  const isLocalHost = host === "localhost" || host === "127.0.0.1";
+  return !isLocalHost && API_BASE_URL.includes("localhost");
+}
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -70,6 +78,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const signin = async (fullName: string, email: string, password: string) => {
     const trimmedName = fullName.trim();
     const normalizedEmail = email.trim().toLowerCase();
+
+    if (isDeployedWebWithoutApiUrl()) {
+      throw new Error(
+        "Backend URL not configured. Set EXPO_PUBLIC_API_URL in Vercel and redeploy.",
+      );
+    }
 
     try {
       const res = await apiFetch("/user/signup", {
@@ -128,6 +142,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const login = async (email: string, password: string) => {
     const normalizedEmail = email.trim().toLowerCase();
+
+    if (isDeployedWebWithoutApiUrl()) {
+      throw new Error(
+        "Backend URL not configured. Set EXPO_PUBLIC_API_URL in Vercel and redeploy.",
+      );
+    }
 
     try {
       const res = await apiFetch("/user/login", {
