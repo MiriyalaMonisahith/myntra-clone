@@ -31,6 +31,7 @@ const MONGO_URI = (
 
 let dbConnectPromise = null;
 let seeded = false;
+let lastDbError = null;
 
 async function seedDefaultData() {
   if (seeded) return;
@@ -49,20 +50,24 @@ async function seedDefaultData() {
 
 async function connectDB() {
   if (mongoose.connection.readyState === 1) {
+    lastDbError = null;
     return;
   }
   if (!MONGO_URI || MONGO_URI.includes("<db_password>")) {
+    lastDbError = "MONGO_URI environment variable is missing or placeholder";
     return;
   }
   if (!dbConnectPromise) {
     dbConnectPromise = mongoose
-      .connect(MONGO_URI)
+      .connect(MONGO_URI, { serverSelectionTimeoutMS: 5000 })
       .then(async () => {
+        lastDbError = null;
         console.log("MongoDB connected");
         await seedDefaultData();
       })
       .catch((err) => {
         dbConnectPromise = null;
+        lastDbError = err.message;
         console.error("MongoDB connection error:", err.message);
       });
   }
@@ -96,18 +101,20 @@ app.use(async (req, res, next) => {
 
 // Health check
 app.get("/", (req, res) => {
+  const connected = mongoose.connection.readyState === 1;
   res.json({
     message: "Myntra backend API is running",
-    database:
-      mongoose.connection.readyState === 1 ? "connected" : "disconnected",
+    database: connected ? "connected" : "disconnected",
+    ...(connected || !lastDbError ? {} : { dbError: lastDbError }),
   });
 });
 
 app.get("/health", (req, res) => {
+  const connected = mongoose.connection.readyState === 1;
   res.status(200).json({
     status: "ok",
-    database:
-      mongoose.connection.readyState === 1 ? "connected" : "disconnected",
+    database: connected ? "connected" : "disconnected",
+    ...(connected || !lastDbError ? {} : { dbError: lastDbError }),
   });
 });
 
