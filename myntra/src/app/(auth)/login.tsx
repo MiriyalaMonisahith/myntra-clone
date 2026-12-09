@@ -109,6 +109,8 @@ export default function Login() {
                 value={password}
                 onChangeText={setPassword}
                 onFocus={scrollToInputs}
+                autoCapitalize="none"
+                autoCorrect={false}
                 secureTextEntry={!showPassword}
               />
               <TouchableOpacity
