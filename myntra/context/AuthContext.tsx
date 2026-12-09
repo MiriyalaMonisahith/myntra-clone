@@ -37,11 +37,14 @@ type AuthContextType = {
   logout: () => void;
 };
 
-function isDeployedWebWithoutApiUrl(): boolean {
+function isDeployedWeb(): boolean {
   if (Platform.OS !== "web" || typeof window === "undefined") return false;
   const host = window.location.hostname;
-  const isLocalHost = host === "localhost" || host === "127.0.0.1";
-  return !isLocalHost && API_BASE_URL.includes("localhost");
+  return host !== "localhost" && host !== "127.0.0.1";
+}
+
+function isDeployedWebWithoutApiUrl(): boolean {
+  return isDeployedWeb() && API_BASE_URL.includes("localhost");
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -112,11 +115,28 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         hydrateStoreFromBackend().catch(() => {});
         return;
       }
-      if (res.status >= 400 && res.status < 500) {
+      if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.message || "Signup failed");
+        if (res.status === 404 && !errData.message) {
+          throw new Error(
+            "Backend signup route not found (404). Redeploy the backend on Vercel.",
+          );
+        }
+        if (res.status >= 400 && res.status < 500) {
+          throw new Error(errData.message || "Signup failed");
+        }
+        if (isDeployedWeb()) {
+          throw new Error(
+            errData.message || `Server error (${res.status}). Check backend database.`,
+          );
+        }
       }
     } catch (err) {
+      if (isDeployedWeb()) {
+        throw err instanceof Error
+          ? err
+          : new Error("Unable to reach backend server.");
+      }
       if (
         err instanceof Error &&
         (err.message.includes("already exists") ||
@@ -177,11 +197,28 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         hydrateStoreFromBackend().catch(() => {});
         return;
       }
-      if (res.status === 401 || res.status === 404) {
+      if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.message || "Invalid email or password");
+        if (res.status === 404 && !errData.message) {
+          throw new Error(
+            "Backend login route not found (404). Redeploy the backend on Vercel.",
+          );
+        }
+        if (res.status === 401 || res.status === 404) {
+          throw new Error(errData.message || "Invalid email or password");
+        }
+        if (isDeployedWeb()) {
+          throw new Error(
+            errData.message || `Server error (${res.status}). Check backend database.`,
+          );
+        }
       }
     } catch (err) {
+      if (isDeployedWeb()) {
+        throw err instanceof Error
+          ? err
+          : new Error("Unable to reach backend server.");
+      }
       if (
         err instanceof Error &&
         (err.message.includes("Invalid") ||

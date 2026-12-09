@@ -15,7 +15,7 @@ export const API_BASE_URL = (
 export async function apiFetch(
   path: string,
   options: RequestInit = {},
-  timeoutMs = 5000,
+  timeoutMs = 15000,
 ): Promise<Response> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
