@@ -1,0 +1,394 @@
+================================================================================
+MYNTRA EXPO & WEB PROJECT - CHRONOLOGICAL PROGRESS & CHANGE LOG
+================================================================================
+Project Root : c:\Users\miriy\Desktop\Documents\new project with react\myntra
+Stack        : Expo (~58.1.1), Expo Router (~58.0.34), React (19.3.0),
+               React Native (0.88.1), React Native Web (~0.21.4), TypeScript (~6.0.3)
+
+--------------------------------------------------------------------------------
+1. INITIAL SERVER SETUP & DEPENDENCY ALIGNMENT
+--------------------------------------------------------------------------------
+Main Commands:
+- npm install
+- npx expo install --check
+- npx expo install --fix
+- npx expo start --web
+
+Key Outcomes:
+- Aligned @expo/ui (~58.1.0), expo (~58.1.1), and expo-router (~58.0.34) with SDK 58.
+- Started Expo Metro Bundler & Web dev server on http://localhost:8081.
+
+--------------------------------------------------------------------------------
+2. PROJECT HEALTH, ICON SCHEMA & ROUTER FIXES
+--------------------------------------------------------------------------------
+Main Commands:
+- npx expo-doctor
+- npx tsc --noEmit
+- npm run lint (expo lint)
+- npx expo export --platform web --output-dir .expo-export-check
+- npx expo start --web --clear
+
+Files Created / Modified:
+- assets/images/myntra-icon.png
+  * Generated a 512x512 square icon from myntra-logo.png (412x265) on white
+    background to satisfy Expo config schema checks.
+- app.json
+  * Updated expo.icon and expo.android.adaptiveIcon.foregroundImage to
+    "./assets/images/myntra-icon.png".
+  * Added "scheme": "myntra" for Expo Linking compatibility.
+- src/app/(tabs)/_layout.tsx
+  * Fixed tab route name mismatch from "profile" to "Profile" to match
+    src/app/(tabs)/Profile.tsx.
+- tsconfig.json
+  * Added explicit "module": "preserve" and "moduleResolution": "bundler" in
+    compilerOptions so TypeScript and editor language servers resolve
+    react-native package.json exports cleanly.
+
+--------------------------------------------------------------------------------
+3. BAG SCREEN FOOTER LAYOUT
+--------------------------------------------------------------------------------
+Files Modified:
+- src/app/(tabs)/Bag.tsx
+  * Moved summaryCard (Price Details & PLACE ORDER button) out of ScrollView
+    into a docked summaryFooter at the bottom of the page, keeping the
+    product list independently scrollable above it.
+
+--------------------------------------------------------------------------------
+4. MY PROFILE & EDIT PROFILE MODULE
+--------------------------------------------------------------------------------
+Files Created / Modified:
+- src/types/profile.ts
+  * Defined TypeScript interfaces: UserProfile, ProfileSizeDetails,
+    ProfilePreferences, GenderOption, EditFieldType, InfoSheetType.
+- src/services/profileService.ts
+  * Implemented reactive profile store (useUserProfile via useSyncExternalStore)
+    with localStorage persistence on web and globalThis state across routes.
+  * Pre-populated default profile: Miriyala Moni Sahith, Male, 11 Sep 2006,
+    sizes (Topwear M, Bottomwear 32, Footwear 9).
+  * Added updaters: updateProfileName, updateProfileGender, updateProfileDob,
+    updateProfileSizes, updateProfilePreferences, resetProfile, getInitials.
+- src/components/profile/EditFieldModal.tsx
+  * Built interactive edit sheets for Name, Gender, Date of Birth, Size Details
+    (Topwear/Shirt, Bottomwear/Waist, Footwear/Shoe), Preferences, and
+    DeleteConfirmModal.
+- src/components/profile/ProfileInfoSheet.tsx
+  * Built interactive bottom sheets for My Orders, Coupons (with copy action),
+    My Prizes, Gift Cards, Payments & Currencies, Manage Account, Address,
+    Help Centre, Settings, and Legal & Policies.
+- src/app/(tabs)/Profile.tsx
+  * Implemented My Profile screen with back arrow header, centered MS initials
+    badge + user name, standalone Preferences card (preferencesBox) linking to
+    /edit-profile, Orders & Wishlist cards, Rewards & Coupons section,
+    Account & Payments, Support & Legal, LOG OUT button, and APP VERSION 4.2612.0.
+- src/app/edit-profile.tsx
+  * Implemented Edit Profile screen with back arrow header, Basic Details rows
+    (Name, Gender, Date of Birth) each with Pencil edit icon, Size Details card
+    with Pencil edit icon, and bottom subtle Preferences & Delete Profile actions.
+- src/app/_layout.tsx
+  * Registered edit-profile route in root Stack.
+
+--------------------------------------------------------------------------------
+5. DYNAMIC PRODUCT DETAILS ROUTE (product/[id])
+--------------------------------------------------------------------------------
+Files Created / Modified:
+- src/constants/store.ts
+  * Added toggleWishlist() helper alongside addToBag(), moveWishlistToBag(),
+    removeFromWishlist(), updateBagQuantity(), removeFromBag(), clearBag().
+- src/app/product/_layout.tsx
+  * Created Stack layout for the product route group.
+- src/app/product/[id].tsx
+  * Implemented ProductDetails screen using useLocalSearchParams() for product
+    IDs "1" (Roadster Casual White T-Shirt), "2" (Levis Denim Jacket),
+    "3" (ONLY Summer Dress), and "4" (Nike Classic Sneakers).
+  * Added top header pill search bar ("Search in Myntra" with Myntra logo and
+    Search icon), Wishlist heart & Bag icons, auto-scrolling image carousel with
+    pagination dots, size selector, product details, and a single full-width
+    ADD TO BAG button at the bottom.
+- src/app/_layout.tsx
+  * Registered product route group in root Stack.
+- src/app/(tabs)/index.tsx
+  * Updated handleProductPress to navigate to /product/[id] with product IDs.
+
+--------------------------------------------------------------------------------
+6. CATEGORIES SCREEN UI REFINEMENTS
+--------------------------------------------------------------------------------
+Files Modified:
+- src/app/(tabs)/categories.tsx
+  * Updated categoryCard to a vertical card with wide, full-width categoryImage
+    (width: "100%", height: 160).
+  * Tightened subcategoryTag pills (alignSelf: "flex-start", flexGrow: 0 on
+    horizontal ScrollView) to eliminate extra vertical space inside pills.
+
+--------------------------------------------------------------------------------
+7. PROJECT LOG FILE CREATED
+--------------------------------------------------------------------------------
+Files Created:
+- PROJECT_HISTORY.txt
+  * Created this ongoing project log tracking main commands, files, and changes.
+
+--------------------------------------------------------------------------------
+8. CHECKOUT & ORDERS FLOW
+--------------------------------------------------------------------------------
+Files Created / Modified:
+- src/constants/store.ts
+  * Added OrderRecord interface, ordersState, useOrders(), and placeOrder()
+    to record placed orders and clear the bag.
+- src/app/checkout.tsx
+  * Implemented single-page Checkout screen with Shipping Address card,
+    Delivery Options (Standard FREE vs Express ₹79), Gift Wrap toggle (+₹30),
+    selectable Payment Method types (Card, UPI, NetBanking, Cash on Delivery),
+    Apply Coupon (MYNTRA300, STYLE20) toggling button state to APPLIED,
+    Order Summary, and PLACE ORDER button navigating to /orders.
+- src/app/orders.tsx
+  * Implemented Myntra-style My Orders screen with product header card,
+    status filter pills (All, Delivered, In Transit, Confirmed), expandable
+    details (Shipping Address, Payment Method, Tracking Information, vertical
+    #FF3F6C pink-dot timeline), 10-second auto-dismissing "Order placed
+    successfully!" pop-up toast, BUY AGAIN, and NEED HELP actions.
+- src/app/_layout.tsx
+  * Registered checkout and orders routes in root Stack.
+- src/app/(tabs)/Bag.tsx
+  * Wired PLACE ORDER button to navigate to /checkout.
+
+--------------------------------------------------------------------------------
+9. AUTHENTICATION SIGNUP FLOW
+--------------------------------------------------------------------------------
+Files Created / Modified:
+- src/app/(auth)/signup.tsx
+  * Implemented Signup screen with fullname, email, and password formdata,
+    validateform() (required checks, email format, 8+ char password),
+    showpassword Eye/EyeOff toggle, profile name sync, and login link.
+- src/app/(auth)/login.tsx
+  * Added "Don't have an account? Sign Up" navigation link to /(auth)/signup.
+- src/app/_layout.tsx
+  * Registered (auth)/signup in root Stack.
+
+--------------------------------------------------------------------------------
+10. PHONE NUMBER FIELD IN PROFILE & CHECKOUT
+--------------------------------------------------------------------------------
+Files Modified:
+- src/types/profile.ts
+  * Added phone to UserProfile and "phone" to EditFieldType.
+- src/services/profileService.ts
+  * Added default phone ("9876543210") and updateProfilePhone() updater.
+- src/components/profile/EditFieldModal.tsx
+  * Added phone edit input with 10-digit validation.
+- src/app/edit-profile.tsx
+  * Added Phone Number row with Pencil edit icon in Basic Details card.
+- src/app/checkout.tsx
+  * Added Phone Number input in Shipping Address pre-filled from profile.phone.
+
+--------------------------------------------------------------------------------
+11. SECURE LOGIN VALIDATION & CREDENTIAL VERIFICATION
+--------------------------------------------------------------------------------
+Files Modified:
+- src/constants/auth.ts
+  * Added RegisteredUser, DEMO_USER (sahith@myntra.com / Myntra@123),
+    registerUserCredentials(), and verifyUserCredentials() allowing any new
+    valid email/password on first login and enforcing that password afterwards.
+- src/app/(auth)/signup.tsx
+  * Registered newly created user credentials via registerUserCredentials().
+- src/app/(auth)/login.tsx
+  * Added email format & 8+ character password validation and credential
+    verification against registered/demo users with clean Modal pop-up alerts.
+
+--------------------------------------------------------------------------------
+12. LINKED AUTH (LOGIN / SIGNUP) & PROFILE DETAILS
+--------------------------------------------------------------------------------
+Files Modified:
+- src/types/profile.ts
+  * Added email field to UserProfile and "email" to EditFieldType.
+- src/constants/auth.ts
+  * Added updateRegisteredUserName() and updateRegisteredUserEmail() so profile
+    edits sync back to registered auth records.
+- src/services/profileService.ts
+  * Added updateProfileEmail() and syncProfileFromAuth() to populate profile
+    name and email on login and signup.
+- src/app/(auth)/login.tsx & src/app/(auth)/signup.tsx
+  * Synced email and fullname to profileService on login and signup.
+- src/app/edit-profile.tsx & src/components/profile/EditFieldModal.tsx
+  * Added editable Email row in Basic Details syncing back to auth records.
+- src/components/profile/ProfileInfoSheet.tsx
+  * Displayed profile email and phone in Manage Account sheet.
+
+--------------------------------------------------------------------------------
+13. SIGNUP GENDER & OPTIONAL PHONE + REQUIRED PHONE AT CHECKOUT
+--------------------------------------------------------------------------------
+Files Modified:
+- src/app/(auth)/signup.tsx
+  * Added Gender chip selector (Male, Female, Non-Binary, Prefer not to say)
+    and optional Phone Number input (validated if entered).
+- src/constants/auth.ts & src/services/profileService.ts
+  * Added optional phone and gender to RegisteredUser and syncProfileFromAuth().
+- src/app/checkout.tsx
+  * Enforced mandatory 10-digit Phone Number validation before placing an order
+    and synced entered phone number to profileService.
+
+--------------------------------------------------------------------------------
+14. BACKEND INITIALIZATION
+--------------------------------------------------------------------------------
+Main Commands:
+- mkdir backend && cd backend
+- npm init -y
+- npm i express mongoose bcryptjs jsonwebtoken dotenv
+- npm i mongodb cors
+- npm i --save-dev nodemon
+
+Files Created:
+- ../backend/package.json
+  * Initialized Node.js backend package with express, mongoose, bcryptjs,
+    jsonwebtoken, dotenv, and nodemon (devDependency).
+  * Added "start": "node server.js" and "dev": "nodemon server.js" scripts.
+- ../backend/server.js
+  * Created Express + Mongoose + dotenv entry server listening on PORT (5000).
+
+--------------------------------------------------------------------------------
+15. COMPLETE BACKEND API (MODELS, AUTH MIDDLEWARE & ROUTES)
+--------------------------------------------------------------------------------
+Files Created / Modified:
+- ../backend/models/User.js, Product.js, Category.js, Bag.js, Wishlist.js, Order.js
+  * Created Mongoose schemas for users, products, categories, bag, wishlist,
+    and orders.
+- ../backend/middleware/auth.js
+  * Implemented JWT Bearer token verification middleware (authMiddleware).
+- ../backend/routes/authRoutes.js & Userroutes.js
+  * Added POST /signup and POST /login with bcryptjs hashing & JWT on
+    /api/auth, /user, and /api/user.
+- ../backend/routes/profileRoutes.js
+  * Added GET, PUT, and DELETE /api/profile protected by authMiddleware.
+- ../backend/routes/productRoutes.js & categoryRoutes.js
+  * Added GET /api/products (category/search), GET /api/products/:id,
+    POST /api/products/seed, GET /api/categories (/category), and
+    POST /api/categories/seed.
+- ../backend/routes/bagRoutes.js & wishlistRoutes.js & orderRoutes.js
+  * Added protected CRUD endpoints for bag, wishlist toggle, and order
+    creation with tracking timeline.
+- ../backend/server.js
+  * Configured CORS, JSON parsing, API route mounting, graceful MongoDB
+    connection (MONGO_URI / MANGO_URI), and auto-seeding of default products.
+
+--------------------------------------------------------------------------------
+16. SECURE STORAGE UTILITY (utils/storage.ts)
+--------------------------------------------------------------------------------
+Main Commands:
+- npx expo install expo-secure-store
+
+Files Created:
+- utils/storage.ts
+  * Implemented saveuserdata(name, email), getuserdata(), and clearuserdata()
+    using expo-secure-store on native and localStorage fallback on web.
+
+--------------------------------------------------------------------------------
+17. AUTH CONTEXT & PROVIDER (context/AuthContext.tsx)
+--------------------------------------------------------------------------------
+Files Created / Modified:
+- context/AuthContext.tsx
+  * Implemented AuthContext, AuthProvider, and useAuth() with isAuthenticated,
+    user ({ name, email }), signin(), login(), and logout(), integrating
+    utils/storage.ts, backend /user/* API, and local auth/profile fallback.
+- src/app/_layout.tsx
+  * Wrapped RootLayout with AuthProvider.
+- src/app/(auth)/login.tsx & src/app/(auth)/signup.tsx
+  * Updated handleLogin and handleSignup to use login() and signin() from
+    useAuth() (AuthContext) with loading indicator and pop-up error handling.
+  * Simplified signup.tsx to only Full Name, Email, Password, and CREATE ACCOUNT.
+- src/app/(tabs)/Profile.tsx & src/app/edit-profile.tsx
+  * Wired logout() from useAuth() on Log Out and Delete Profile.
+- context/AuthContext.tsx & ../backend/routes/Userroutes.js
+  * Eliminated auth lag by returning 503 immediately when DB is disconnected,
+    adding a 1.2s fetchWithTimeout, using http://192.168.31.202:5000 on native
+    (http://localhost:5000 on web), and persisting storage asynchronously.
+
+--------------------------------------------------------------------------------
+18. FULL-STACK FRONTEND-BACKEND INTEGRATION
+--------------------------------------------------------------------------------
+Files Created / Modified:
+- utils/storage.ts & utils/api.ts
+  * Added saveAuthToken/getAuthToken and apiFetch() with automatic Bearer JWT
+    header injection and 2s timeout.
+- context/AuthContext.tsx
+  * Saved JWT token on login/signup, cleared on logout, and hydrated profile
+    and store state from backend on boot and login.
+- src/constants/store.ts & src/services/profileService.ts
+  * Added optimistic local updates synced in the background with /api/bag,
+    /api/wishlist, /api/orders, and /api/profile.
+- src/app/product/[id].tsx
+  * Hydrated product details from GET /api/products/:id with instant fallback.
+
+--------------------------------------------------------------------------------
+19. USER SCHEMA CLEANUP & FULL PROJECT PRETTIER FORMATTING
+--------------------------------------------------------------------------------
+Main Commands:
+- npx prettier --write (all frontend .ts/.tsx & backend .js files)
+- npx tsc --noEmit
+- npm run lint
+
+Files Modified:
+- ../backend/models/User.js, ../backend/routes/Userroutes.js & authRoutes.js
+  * Removed hardcoded default values (gender, dateOfBirth, sizes, preferences)
+    from User schema so newly registered users only store submitted fields.
+- utils/api.ts
+  * Increased apiFetch default timeout to 5s for reliable MongoDB Atlas calls.
+- All frontend & backend source files
+  * Formatted cleanly with Prettier and verified 0 TypeScript/ESLint/syntax errors.
+
+--------------------------------------------------------------------------------
+20. REMOVED STATIC SAMPLE DATA FROM WISHLIST, ORDERS, CHECKOUT & PROFILE
+--------------------------------------------------------------------------------
+Files Modified:
+- src/constants/store.ts
+  * Cleared initialWishlist so Wishlist starts empty and syncs from MongoDB;
+    added clearStoreOnLogout().
+- src/app/orders.tsx
+  * Removed SAMPLE_ORDERS so My Orders displays only real user-placed orders
+    (with an empty state when none exist).
+- src/app/checkout.tsx
+  * Removed pre-filled fake address and card/UPI strings; fields start clean
+    (keeping user's real name and phone from Profile).
+- src/services/profileService.ts & src/app/(tabs)/Profile.tsx
+  * Removed hardcoded personal defaults and linked My Orders card to live
+    orders count and /orders route.
+  * Added isProfileComplete() check and per-login Complete Your Profile
+    pop-up modal in src/app/(tabs)/_layout.tsx navigating to /edit-profile.
+
+--------------------------------------------------------------------------------
+21. HOME PAGE LIVE API INTEGRATION (src/app/(tabs)/index.tsx)
+--------------------------------------------------------------------------------
+Files Modified:
+- src/app/(tabs)/index.tsx
+  * Added fetchproduct() in useEffect calling GET /category and GET /product
+    via apiFetch() with loading indicator and fallback data.
+  * Wired Search, category cards, and View All buttons to /(tabs)/categories.
+- src/app/(tabs)/categories.tsx
+  * Connected Categories screen to GET /category and GET /product via
+    apiFetch(), and wired product cards to navigate to /product/[id].
+
+--------------------------------------------------------------------------------
+22. METRO EMFILE FIX (metro.config.js & CACHE CLEAR)
+--------------------------------------------------------------------------------
+Files Created:
+- metro.config.js
+  * Set config.maxWorkers = 2 to prevent EMFILE: too many open files on Windows.
+
+--------------------------------------------------------------------------------
+23. CATEGORY & PRODUCT ID API INTEGRATION REFINEMENTS
+--------------------------------------------------------------------------------
+Files Modified:
+- src/app/(tabs)/categories.tsx
+  * Added isLoading state and ActivityIndicator (loaderContainer) while
+    fetching /category and /product.
+- ../backend/routes/productRoutes.js & categoryRoutes.js
+  * Supported both numeric productId and MongoDB ObjectId in GET /product/:id,
+    and added GET /category/:id (by ObjectId or category name).
+
+--------------------------------------------------------------------------------
+24. WISHLIST, BAG, ORDER ROUTES & DEPLOYMENT CONFIGURATION
+--------------------------------------------------------------------------------
+Files Created / Modified:
+- ../backend/server.js & ../backend/routes/orderRoutes.js
+  * Mounted /bag, /wishlist, /order, and /orders aliases alongside /api/*.
+  * Added GET /api/orders/:orderId and GET /health endpoint.
+- ../backend/.env.example, .gitignore, Procfile, render.yaml & .env.example
+  * Added production deployment configuration for Render/Railway/Heroku and
+    Expo production web export (npx expo export --platform web).
+================================================================================
