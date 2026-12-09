@@ -1,11 +1,16 @@
+import Constants from "expo-constants";
 import { Platform } from "react-native";
 import { getAuthToken } from "./storage";
 
-export const API_BASE_URL =
+const extraApiUrl = Constants.expoConfig?.extra?.apiUrl as string | undefined;
+
+export const API_BASE_URL = (
   process.env.EXPO_PUBLIC_API_URL ||
+  extraApiUrl ||
   (Platform.OS === "web"
     ? "http://localhost:5000"
-    : "http://192.168.31.202:5000");
+    : "http://192.168.31.202:5000")
+).replace(/\/+$/, "");
 
 export async function apiFetch(
   path: string,
