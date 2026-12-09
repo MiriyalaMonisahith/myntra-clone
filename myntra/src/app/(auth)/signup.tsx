@@ -168,6 +168,8 @@ export default function Signup() {
                     seterror((prev) => ({ ...prev, password: "" }));
                   }
                 }}
+                autoCapitalize="none"
+                autoCorrect={false}
                 secureTextEntry={!showpassword}
               />
               <TouchableOpacity
