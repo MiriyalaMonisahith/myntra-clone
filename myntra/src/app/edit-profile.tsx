@@ -44,7 +44,7 @@ export default function EditProfileScreen() {
 
   const handleConfirmDelete = () => {
     setDeleteDialogVisible(false);
-    resetProfile();
+    resetProfile({ clearRemote: true });
     logout();
     router.replace("/(auth)/login");
   };

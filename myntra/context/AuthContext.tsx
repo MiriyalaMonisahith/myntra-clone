@@ -110,6 +110,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         setIsAuthenticated(true);
         setProfilePromptDismissed(false);
         setUserAuthenticated(true);
+        clearStoreOnLogout();
+        resetProfile();
         syncProfileFromAuth({ email: resolvedEmail, fullname: resolvedName });
         saveuserdata(resolvedName, resolvedEmail).catch(() => {});
         hydrateStoreFromBackend().catch(() => {});
@@ -186,6 +188,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         setIsAuthenticated(true);
         setProfilePromptDismissed(false);
         setUserAuthenticated(true);
+        clearStoreOnLogout();
+        resetProfile();
         syncProfileFromAuth({
           email: resolvedEmail,
           fullname: resolvedName,

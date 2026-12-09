@@ -214,8 +214,19 @@ export function syncProfileFromAuth(params: {
 }) {
   const normalizedEmail = params.email.trim().toLowerCase();
   const nextName = params.fullname?.trim() || normalizedEmail.split("@")[0];
+  const isDifferentUser =
+    profileState.email &&
+    profileState.email.trim().toLowerCase() !== normalizedEmail;
+  const baseProfile: UserProfile = isDifferentUser
+    ? {
+        ...DEFAULT_PROFILE,
+        sizes: { ...DEFAULT_PROFILE.sizes },
+        preferences: { ...DEFAULT_PROFILE.preferences },
+      }
+    : profileState;
+
   profileState = {
-    ...profileState,
+    ...baseProfile,
     email: normalizedEmail,
     name: nextName,
     phone: params.phone !== undefined ? params.phone.trim() : "",
@@ -255,7 +266,7 @@ export function updateProfilePreferences(preferences: ProfilePreferences) {
   syncProfilePatchToBackend({ preferences });
 }
 
-export function resetProfile() {
+export function resetProfile(options?: { clearRemote?: boolean }) {
   profileState = {
     ...DEFAULT_PROFILE,
     sizes: { ...DEFAULT_PROFILE.sizes },
@@ -270,12 +281,14 @@ export function resetProfile() {
     }
   }
   emitChange();
-  getAuthToken()
-    .then((token) => {
-      if (token) {
-        return apiFetch("/api/profile", { method: "DELETE" });
-      }
-      return undefined;
-    })
-    .catch(() => {});
+  if (options?.clearRemote) {
+    getAuthToken()
+      .then((token) => {
+        if (token) {
+          return apiFetch("/api/profile", { method: "DELETE" });
+        }
+        return undefined;
+      })
+      .catch(() => {});
+  }
 }
