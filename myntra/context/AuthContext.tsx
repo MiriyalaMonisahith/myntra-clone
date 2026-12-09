@@ -164,7 +164,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     } catch (err) {
       if (
         err instanceof Error &&
-        (err.message.includes("Invalid") || err.message.includes("not found"))
+        (err.message.includes("Invalid") ||
+          err.message.includes("Incorrect") ||
+          err.message.includes("not found"))
       ) {
         throw err;
       }

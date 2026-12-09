@@ -72,12 +72,16 @@ router.post("/login", async (req, res) => {
     const normalizedEmail = (email || "").trim().toLowerCase();
     const user = await User.findOne({ email: normalizedEmail });
     if (!user) {
-      return res.status(404).json({ message: "User not found" });
+      return res
+        .status(404)
+        .json({ message: "Account not found. Please create an account first." });
     }
 
     const isMatch = await bcrypt.compare(password || "", user.password);
     if (!isMatch) {
-      return res.status(401).json({ message: "Invalid password" });
+      return res
+        .status(401)
+        .json({ message: "Incorrect password. Please try again." });
     }
 
     const token = jwt.sign({ userId: user._id }, getJwtSecret(), {
