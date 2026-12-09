@@ -1,5 +1,5 @@
 {
-  "buildCommand": "npx expo export --platform web --output-dir dist",
+  "buildCommand": "EXPO_PUBLIC_API_URL=${EXPO_PUBLIC_API_URL:-$EXPO_API_URL} npx expo export --platform web --output-dir dist",
   "outputDirectory": "dist",
   "rewrites": [
     {
