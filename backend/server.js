@@ -23,7 +23,51 @@ const Category = require("./models/Category");
 
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
-const MONGO_URI = (process.env.MONGO_URI || process.env.MANGO_URI || "").trim();
+const MONGO_URI = (
+  process.env.MONGO_URI ||
+  process.env.MANGO_URI ||
+  ""
+).trim();
+
+let dbConnectPromise = null;
+let seeded = false;
+
+async function seedDefaultData() {
+  if (seeded) return;
+  const productCount = await Product.countDocuments();
+  if (productCount === 0) {
+    await Product.insertMany(DEFAULT_PRODUCTS);
+    console.log("Seeded default Myntra products");
+  }
+  const categoryCount = await Category.countDocuments();
+  if (categoryCount === 0) {
+    await Category.insertMany(DEFAULT_CATEGORIES);
+    console.log("Seeded default Myntra categories");
+  }
+  seeded = true;
+}
+
+async function connectDB() {
+  if (mongoose.connection.readyState === 1) {
+    return;
+  }
+  if (!MONGO_URI || MONGO_URI.includes("<db_password>")) {
+    return;
+  }
+  if (!dbConnectPromise) {
+    dbConnectPromise = mongoose
+      .connect(MONGO_URI)
+      .then(async () => {
+        console.log("MongoDB connected");
+        await seedDefaultData();
+      })
+      .catch((err) => {
+        dbConnectPromise = null;
+        console.error("MongoDB connection error:", err.message);
+      });
+  }
+  await dbConnectPromise;
+}
 
 // CORS middleware for Expo Web & mobile clients
 app.use((req, res, next) => {
@@ -44,10 +88,24 @@ app.use((req, res, next) => {
 
 app.use(express.json());
 
+// Ensure MongoDB is connected before handling requests (supports Vercel serverless)
+app.use(async (req, res, next) => {
+  await connectDB();
+  next();
+});
+
 // Health check
 app.get("/", (req, res) => {
   res.json({
     message: "Myntra backend API is running",
+    database:
+      mongoose.connection.readyState === 1 ? "connected" : "disconnected",
+  });
+});
+
+app.get("/health", (req, res) => {
+  res.status(200).json({
+    status: "ok",
     database:
       mongoose.connection.readyState === 1 ? "connected" : "disconnected",
   });
@@ -70,45 +128,12 @@ app.use("/api/orders", orderRoutes);
 app.use("/order", orderRoutes);
 app.use("/orders", orderRoutes);
 
-app.get("/health", (req, res) => {
-  res.status(200).json({
-    status: "ok",
-    database:
-      mongoose.connection.readyState === 1 ? "connected" : "disconnected",
-  });
-});
-
-async function seedDefaultData() {
-  const productCount = await Product.countDocuments();
-  if (productCount === 0) {
-    await Product.insertMany(DEFAULT_PRODUCTS);
-    console.log("Seeded default Myntra products");
-  }
-  const categoryCount = await Category.countDocuments();
-  if (categoryCount === 0) {
-    await Category.insertMany(DEFAULT_CATEGORIES);
-    console.log("Seeded default Myntra categories");
-  }
-}
-
-async function startServer() {
-  if (MONGO_URI && !MONGO_URI.includes("<db_password>")) {
-    try {
-      await mongoose.connect(MONGO_URI);
-      console.log("MongoDB connected");
-      await seedDefaultData();
-    } catch (err) {
-      console.error("MongoDB connection error:", err.message);
-    }
-  } else {
-    console.warn(
-      "MongoDB not connected: replace <db_password> in backend/.env (MANGO_URI / MONGO_URI).",
-    );
-  }
-
-  app.listen(PORT, () => {
-    console.log(`Server is running in the port ${PORT}`);
+if (require.main === module) {
+  connectDB().finally(() => {
+    app.listen(PORT, () => {
+      console.log(`Server is running in the port ${PORT}`);
+    });
   });
 }
 
-startServer();
+module.exports = app;
