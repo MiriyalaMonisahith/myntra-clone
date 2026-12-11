@@ -1,6 +1,12 @@
-import { addToBag, type BagItem, useOrders } from "@/constants/store";
+import {
+  addToBag,
+  type BagItem,
+  cancelOrder,
+  hydrateStoreFromBackend,
+  useOrders,
+} from "@/constants/store";
 import { Image } from "expo-image";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -14,7 +20,7 @@ import {
   Truck,
   X,
 } from "lucide-react-native";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Platform,
   ScrollView,
@@ -33,7 +39,7 @@ interface TimelineStep {
 interface DisplayOrder {
   id: string;
   date: string;
-  status: "Delivered" | "In Transit" | "Confirmed";
+  status: "Delivered" | "In Transit" | "Confirmed" | "Cancelled";
   totalAmount: number;
   paymentMethod: string;
   shippingAddress: string;
@@ -45,13 +51,25 @@ interface DisplayOrder {
   };
 }
 
-type StatusFilter = "All" | "In Transit" | "Delivered" | "Confirmed";
+type StatusFilter = "All" | "In Transit" | "Delivered" | "Confirmed" | "Cancelled";
 
-const FILTERS: StatusFilter[] = ["All", "Delivered", "In Transit", "Confirmed"];
+const FILTERS: StatusFilter[] = [
+  "All",
+  "Delivered",
+  "In Transit",
+  "Confirmed",
+  "Cancelled",
+];
 
 export default function Orders() {
   const router = useRouter();
   const placedOrders = useOrders();
+
+  useFocusEffect(
+    useCallback(() => {
+      hydrateStoreFromBackend().catch(() => {});
+    }, []),
+  );
   const [filter, setFilter] = useState<StatusFilter>("All");
   const [expandedOrder, setExpandedOrder] = useState<string | null>(
     placedOrders[0]?.id ?? null,
@@ -334,6 +352,21 @@ export default function Orders() {
                       </View>
 
                       <View style={styles.actionRow}>
+                        {order.status === "Confirmed" && (
+                          <TouchableOpacity
+                            style={styles.actionBtn}
+                            onPress={() => {
+                              cancelOrder(order.id);
+                              showToast(`Order #${order.id} cancelled`);
+                            }}
+                            activeOpacity={0.75}
+                          >
+                            <X size={15} color="#FF3F6C" />
+                            <Text style={styles.actionBtnText}>
+                              CANCEL ORDER
+                            </Text>
+                          </TouchableOpacity>
+                        )}
                         <TouchableOpacity
                           style={styles.actionBtn}
                           onPress={() => handleBuyAgain(order)}

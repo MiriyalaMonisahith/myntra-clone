@@ -86,16 +86,60 @@ const DEFAULT_PRODUCTS = [
 // GET /api/products
 router.get("/", async (req, res) => {
   try {
-    const { category, search } = req.query;
+    const { category, brand, search, q, minPrice, maxPrice, sort, page, limit } =
+      req.query;
     const filter = {};
     if (category) {
       filter.category = new RegExp(String(category), "i");
     }
-    if (search) {
-      const regex = new RegExp(String(search), "i");
-      filter.$or = [{ name: regex }, { brand: regex }, { category: regex }];
+    if (brand) {
+      filter.brand = new RegExp(String(brand), "i");
     }
-    const products = await Product.find(filter).sort({ productId: 1 });
+    const queryText = search || q;
+    if (queryText) {
+      const regex = new RegExp(String(queryText), "i");
+      filter.$or = [
+        { name: regex },
+        { brand: regex },
+        { category: regex },
+        { description: regex },
+      ];
+    }
+    if (minPrice !== undefined || maxPrice !== undefined) {
+      filter.price = {};
+      if (minPrice !== undefined && !Number.isNaN(Number(minPrice))) {
+        filter.price.$gte = Number(minPrice);
+      }
+      if (maxPrice !== undefined && !Number.isNaN(Number(maxPrice))) {
+        filter.price.$lte = Number(maxPrice);
+      }
+    }
+
+    let sortObj = { productId: 1 };
+    if (sort === "price_asc") sortObj = { price: 1 };
+    else if (sort === "price_desc") sortObj = { price: -1 };
+    else if (sort === "newest") sortObj = { createdAt: -1 };
+
+    if (page !== undefined || limit !== undefined) {
+      const pageNum = Math.max(1, Number(page) || 1);
+      const limitNum = Math.min(50, Math.max(1, Number(limit) || 20));
+      const [products, total] = await Promise.all([
+        Product.find(filter)
+          .sort(sortObj)
+          .skip((pageNum - 1) * limitNum)
+          .limit(limitNum),
+        Product.countDocuments(filter),
+      ]);
+      return res.json({
+        products,
+        page: pageNum,
+        limit: limitNum,
+        total,
+        totalPages: Math.ceil(total / limitNum),
+      });
+    }
+
+    const products = await Product.find(filter).sort(sortObj);
     return res.json(products);
   } catch (err) {
     console.error("Get products error:", err);

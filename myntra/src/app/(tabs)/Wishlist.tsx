@@ -1,14 +1,15 @@
 import { isUserAuthenticated } from "@/constants/auth";
 import {
+  hydrateStoreFromBackend,
   moveWishlistToBag,
   removeFromWishlist,
   type StoreProduct,
   useWishlistItems,
 } from "@/constants/store";
 import { Image } from "expo-image";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { ArrowLeft, Heart, ShoppingBag, Trash2 } from "lucide-react-native";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   Animated,
   type GestureResponderEvent,
@@ -28,6 +29,12 @@ export default function Wishlist() {
   const cardWidth = width >= 960 ? "23.5%" : width >= 640 ? "31.5%" : "48%";
   const items = useWishlistItems();
   const [bagNotice, setBagNotice] = useState<string | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      hydrateStoreFromBackend().catch(() => {});
+    }, []),
+  );
   const [fadeAnim] = useState(() => new Animated.Value(0));
   const [selectedItem, setSelectedItem] = useState<StoreProduct | null>(null);
   const [selectedSize, setSelectedSize] = useState("M");

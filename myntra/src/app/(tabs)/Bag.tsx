@@ -1,11 +1,12 @@
 import { isUserAuthenticated } from "@/constants/auth";
 import {
+  hydrateStoreFromBackend,
   removeFromBag,
   updateBagQuantity,
   useBagItems,
 } from "@/constants/store";
 import { Image } from "expo-image";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import {
   CheckCircle2,
   Minus,
@@ -13,7 +14,7 @@ import {
   ShoppingBag,
   Trash2,
 } from "lucide-react-native";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   Animated,
   Platform,
@@ -28,6 +29,12 @@ export default function Bag() {
   const router = useRouter();
   const bagItems = useBagItems();
   const [orderNotice, setOrderNotice] = useState<string | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      hydrateStoreFromBackend().catch(() => {});
+    }, []),
+  );
   const [fadeAnim] = useState(() => new Animated.Value(0));
 
   useEffect(() => {

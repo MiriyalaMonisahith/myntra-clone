@@ -91,7 +91,7 @@ app.use((req, res, next) => {
   return next();
 });
 
-app.use(express.json());
+app.use(express.json({ limit: "1mb" }));
 
 // Ensure MongoDB is connected before handling requests (supports Vercel serverless)
 app.use(async (req, res, next) => {
@@ -134,6 +134,13 @@ app.use("/wishlist", wishlistRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/order", orderRoutes);
 app.use("/orders", orderRoutes);
+
+app.use((err, req, res, _next) => {
+  console.error("Unhandled error:", err);
+  res.status(err.status || 500).json({
+    error: err.message || "Internal server error",
+  });
+});
 
 if (require.main === module) {
   connectDB().finally(() => {

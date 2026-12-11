@@ -19,7 +19,7 @@ export interface BagItem extends StoreProduct {
 export interface OrderRecord {
   id: string;
   date: string;
-  status: "Confirmed" | "In Transit" | "Delivered";
+  status: "Confirmed" | "In Transit" | "Delivered" | "Cancelled";
   items: BagItem[];
   totalAmount: number;
   shippingAddress: string;
@@ -378,4 +378,19 @@ export function placeOrder(params: {
   });
 
   return newOrder;
+}
+
+export function cancelOrder(orderId: string) {
+  ordersState = ordersState.map((o) =>
+    o.id === orderId && o.status === "Confirmed"
+      ? { ...o, status: "Cancelled" }
+      : o,
+  );
+  emitChange();
+
+  syncIfAuthenticated(async () => {
+    await apiFetch(`/api/orders/${encodeURIComponent(orderId)}/cancel`, {
+      method: "PATCH",
+    });
+  });
 }

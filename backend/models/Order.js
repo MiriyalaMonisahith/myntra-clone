@@ -53,7 +53,7 @@ const orderSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["Confirmed", "In Transit", "Delivered"],
+      enum: ["Confirmed", "In Transit", "Delivered", "Cancelled"],
       default: "Confirmed",
     },
     tracking: {

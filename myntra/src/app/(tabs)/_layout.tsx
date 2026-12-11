@@ -1,4 +1,5 @@
 import { isUserAuthenticated } from "@/constants/auth";
+import { useBagItems, useWishlistItems } from "@/constants/store";
 import {
   getMissingProfileFields,
   isProfileComplete,
@@ -27,6 +28,10 @@ import { useAuth } from "../../../context/AuthContext";
 export default function TabLayout() {
   const router = useRouter();
   const profile = useUserProfile();
+  const bagItems = useBagItems();
+  const wishlistItems = useWishlistItems();
+  const bagCount = bagItems.reduce((sum, item) => sum + item.quantity, 0);
+  const wishlistCount = wishlistItems.length;
   const { isAuthenticated, profilePromptDismissed, dismissProfilePrompt } =
     useAuth();
 
@@ -81,6 +86,12 @@ export default function TabLayout() {
           name="Wishlist"
           options={{
             title: "Wishlist",
+            tabBarBadge: wishlistCount > 0 ? wishlistCount : undefined,
+            tabBarBadgeStyle: {
+              backgroundColor: "#ff3f6c",
+              color: "#ffffff",
+              fontSize: 11,
+            },
             tabBarIcon: ({ color, size }) => (
               <Heart size={size} color={color} />
             ),
@@ -90,6 +101,12 @@ export default function TabLayout() {
           name="Bag"
           options={{
             title: "Bag",
+            tabBarBadge: bagCount > 0 ? bagCount : undefined,
+            tabBarBadgeStyle: {
+              backgroundColor: "#ff3f6c",
+              color: "#ffffff",
+              fontSize: 11,
+            },
             tabBarIcon: ({ color, size }) => (
               <ShoppingBag size={size} color={color} />
             ),
